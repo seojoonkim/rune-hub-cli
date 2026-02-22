@@ -1,0 +1,30 @@
+name: deep-research
+version: "1.0.0"
+description: "심층 리서치 → Notion 저장"
+steps:
+  - id: web
+    skill: brave-search
+    action: search
+    inputs:
+      query: "${input.query}"
+  - id: papers
+    skill: arxiv
+    action: search
+    inputs:
+      query: "${input.query}"
+  - id: synthesize
+    skill: claude
+    action: chat
+    inputs:
+      system: "당신은 연구 분석가입니다."
+      prompt: |
+        주제: ${input.query}
+        웹 결과: ${web.output.results}
+        논문: ${papers.output.papers}
+        종합 리서치 보고서를 작성해줘 (핵심요약, 주요발견, 결론).
+  - id: save
+    skill: notion
+    action: create-page
+    inputs:
+      title: "Research: ${input.query}"
+      content: "${synthesize.output.text}"

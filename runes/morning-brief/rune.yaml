@@ -1,0 +1,36 @@
+name: morning-brief
+version: "1.0.0"
+description: "아침 브리핑: 이메일 + 날씨 + 뉴스 → Claude 요약 → Telegram"
+steps:
+  - id: emails
+    skill: gmail
+    action: fetch-inbox
+    inputs:
+      maxResults: "5"
+  - id: weather
+    skill: openweathermap
+    action: current
+    inputs:
+      city: "Seoul"
+  - id: news
+    skill: brave-search
+    action: news
+    inputs:
+      query: "AI crypto tech Korea"
+  - id: compose
+    skill: claude
+    action: chat
+    inputs:
+      system: "당신은 개인 비서입니다. 아침 브리핑을 간결하게 작성합니다."
+      prompt: |
+        다음 정보로 아침 브리핑을 작성해줘 (한국어, 마크다운):
+
+        이메일: ${emails.output.messages}
+        날씨: ${weather.output.summary}
+        뉴스: ${news.output.results}
+  - id: send
+    skill: telegram
+    action: send
+    inputs:
+      text: "${compose.output.text}"
+      parse_mode: "Markdown"

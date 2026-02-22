@@ -1,0 +1,30 @@
+version: '3.9'
+
+services:
+  # ── One-shot rune runner ──────────────────────────────
+  rune:
+    build: .
+    volumes:
+      - ~/.rune:/root/.rune          # auth & config (host → container)
+    environment:
+      - NODE_ENV=production
+    # Override CMD: docker compose run rune run morning-brief
+    command: ["--help"]
+
+  # ── Cron scheduler (runs runes on a schedule) ────────
+  rune-cron:
+    build: .
+    volumes:
+      - ~/.rune:/root/.rune
+    environment:
+      - NODE_ENV=production
+      - CRON_RUNE=morning-brief      # which rune to run
+      - CRON_SCHEDULE=0 7 * * *     # every day at 7 AM
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache dcron
+        echo "$${CRON_SCHEDULE} rune run $${CRON_RUNE}" | crontab -
+        crond -f
+
+volumes: {}

@@ -1,0 +1,28 @@
+name: alpha-watch
+version: "1.0.0"
+description: "크립토 시세 분석 → Telegram"
+steps:
+  - id: prices
+    skill: coingecko
+    action: prices
+    inputs:
+      coins: "bitcoin,ethereum,solana,sui"
+  - id: trending
+    skill: coingecko
+    action: trending
+    inputs: {}
+  - id: analyze
+    skill: claude
+    action: chat
+    inputs:
+      system: "당신은 크립토 시장 분석가입니다."
+      prompt: |
+        시세: ${prices.output.prices}
+        트렌딩: ${trending.output.coins}
+        주목할 변동과 간단한 전망을 한국어로 분석해줘.
+  - id: alert
+    skill: telegram
+    action: send
+    inputs:
+      text: "🔔 *Alpha Watch*\n\n${analyze.output.text}"
+      parse_mode: "Markdown"
